@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12 text-center">
+        <h1 class="display-5 fw-bold text-dark mb-3">Nos petits pensionnaires vous attendent</h1>
+        <p class="empathic-text mx-auto" style="max-width: 600px;">Chaque adoption est une nouvelle vie qui commence. Rencontrez ces âmes merveilleuses et trouvez votre compagnon idéal aujourd'hui.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-5 rounded-4 bg-white">
+    <div class="card-body p-4">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label text-muted fw-semibold">Recherche par nom</label>
+                <input type="text" name="q" class="form-control bg-light border-0" placeholder="Ex: Max..." value="{{ request.GET.q }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted fw-semibold">Type</label>
+                <select name="type" class="form-select bg-light border-0">
+                    <option value="">Toutes les espèces</option>
+                    {% for type in types %}
+                    <option value="{{ type.id }}" {% if request.GET.type == type.id|stringformat:"s" %}selected{% endif %}>{{ type.libelle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-muted fw-semibold">Âge exact</label>
+                <input type="number" name="age" class="form-control bg-light border-0" placeholder="Années" value="{{ request.GET.age }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted fw-semibold">Pays d'origine</label>
+                <input type="text" name="pays" class="form-control bg-light border-0" placeholder="Ex: France" value="{{ request.GET.pays }}">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm" style="background-color: #ff6b6b; border-color: #ff6b6b;">Filtrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for animal in animals %}
+    <div class="col">
+        <div class="card h-100 shadow-sm border-0 transition-transform bg-white rounded-4">
+            <div class="card-body text-center p-4">
+                {% if animal.est_adopte %}
+                    <div class="mb-3">
+                        <span class="badge bg-success rounded-pill px-3 py-2 fw-semibold">Adopté</span>
+                    </div>
+                {% endif %}
+                <h4 class="card-title fw-bold text-dark mb-3">{{ animal.nom }}</h4>
+                <div class="mb-3">
+                    {% if animal.type_animal.libelle == 'Chien' %}
+                        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold border border-primary border-opacity-25">🐶 Chien</span>
+                    {% elif animal.type_animal.libelle == 'Chat' %}
+                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fw-bold border border-success border-opacity-25">🐱 Chat</span>
+                    {% elif animal.type_animal.libelle == 'NAC' %}
+                        <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill fw-bold border border-warning border-opacity-25" style="color: #d39e00 !important;">🐹 NAC</span>
+                    {% else %}
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 rounded-pill fw-bold border border-secondary border-opacity-25">{{ animal.type_animal.libelle }}</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-center gap-3 mb-4 text-muted small">
+                    <span><i class="bi bi-calendar"></i> {{ animal.age }} an{{ animal.age|pluralize }}</span>
+                    <span>•</span>
+                    <span><i class="bi bi-geo-alt"></i> {{ animal.pays_origine }}</span>
+                </div>
+                    {% if user.is_staff %}
+                        <div class="d-flex justify-content-center gap-2 mb-3">
+                            <a href="{% url 'safehaven:modifier_animal' animal.id %}" class="btn btn-sm btn-outline-secondary">✏️ Modifier</a>
+                            <form method="post" action="{% url 'safehaven:supprimer_animal' animal.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">🗑️ Supprimer</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                    {% if animal.est_adopte %}
+                        <button type="button" class="btn btn-secondary disabled rounded-pill px-4 fw-medium w-100" aria-disabled="true">Déjà adopté</button>
+                    {% else %}
+                        <a href="{% url 'safehaven:animal_detail' animal.id %}" class="btn btn-outline-dark rounded-pill px-4 fw-medium w-100">Découvrir son histoire</a>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-light border-0 text-center text-muted small py-3" style="border-bottom-left-radius: 1rem; border-bottom-right-radius: 1rem;">
+                    Au refuge depuis <strong class="text-dark">{{ animal.temps_sejour }} jour{{ animal.temps_sejour|pluralize }}</strong>
+                </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <div class="p-5 bg-white rounded-4 shadow-sm">
+            <h4 class="text-muted fw-bold mb-3">Aucun animal ne correspond à vos critères.</h4>
+            <p class="text-secondary">Essayez de modifier vos filtres de recherche.</p>
+            <a href="{% url 'safehaven:animal_list' %}" class="btn btn-link text-decoration-none">Réinitialiser les filtres</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-0">{{ title }}</h1>
+                <p class="text-muted mb-2">Suivi des adoptions enregistrées dans le refuge.</p>
+                <a href="{% url 'safehaven:animal_list' %}" class="btn btn-outline-primary btn-sm">
+                    ← Retour à la galerie
+                </a>
+            </div>
+        </div>
+
+        {% if adoptions.exists %}
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Animal</th>
+                                <th>Adoptant</th>
+                                <th>Date d'adoption</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for adoption in adoptions %}
+                                <tr>
+                                    <td>{{ adoption.animal.nom }}</td>
+                                    <td>{{ adoption.nom_adoptant }}</td>
+                                    <td>{{ adoption.date_adoption|date:'d M Y' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info">Aucune adoption n'a encore été enregistrée.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
